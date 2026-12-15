@@ -128,6 +128,28 @@ class StreamedContractTests(unittest.TestCase):
                 document["result"]["outputs"][0]["artifact_id"] = value
                 self.assertTrue(errors_for("job-status.schema.json", document))
 
+    def test_busy_job_submission_is_a_retryable_http_429(self):
+        vector = FIXTURES / "features/provider-busy-v1/golden.json"
+        self.assertTrue(vector.is_file())
+        case = load(vector)
+        self.assertEqual(set(case), {"method", "path", "http_status", "body"})
+        self.assertEqual((case["method"], case["path"]), ("POST", "/v3/jobs"))
+        self.assertIs(type(case["http_status"]), int)
+        self.assertEqual(case["http_status"], 429)
+
+        envelope = case["body"]
+        self.assertFalse(errors_for("error.schema.json", envelope))
+        self.assertEqual(envelope["error"]["code"], "PROVIDER_BUSY")
+        self.assertIs(envelope["error"]["retryable"], True)
+
+        failed = load(FIXTURES / "valid/job-failed-budget.json")
+        self.assertFalse(errors_for("job-status.schema.json", failed))
+        failed["error"] = copy.deepcopy(envelope["error"])
+        self.assertTrue(errors_for("job-status.schema.json", failed))
+
+        envelope["error"]["retryable"] = False
+        self.assertTrue(errors_for("error.schema.json", envelope))
+
     def test_retrieval_errors_are_standalone_not_job_failures(self):
         failed = load(FIXTURES / "valid/job-failed-budget.json")
         self.assertFalse(errors_for("job-status.schema.json", failed))

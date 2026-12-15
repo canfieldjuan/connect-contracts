@@ -80,6 +80,21 @@ recovery stays with the selected app, durable instance, protocol, job ID and
 request. No timeout, failed download or provider restart triggers an automatic
 resubmission through v2, another provider or a new job ID.
 
+### Busy job submission
+
+When capacity prevents admission of a new job on `POST /v3/jobs`, the provider
+MUST return HTTP 429 with the standalone v3 error `PROVIDER_BUSY` and
+`retryable: true`. As in ADR-0006, this is an authoritative refusal before
+admission. The provider retains no job for that request, including no failed
+job. Once capacity returns, the consumer may submit the unchanged request
+with the same `job_id` to the same instance.
+
+To demonstrate conformance, occupy the admission lane and submit a distinct
+valid job. Verify the status and error above and that the second job was
+never admitted. Free the lane and resubmit the second request unchanged.
+Verify that the provider admits it exactly once. This check concerns job
+creation only. Output retrieval has its own `OUTPUT_BUSY` error.
+
 ## Wire documents and bounds
 
 The files under `schemas/v3/` are the executable shape authority. Registration,
