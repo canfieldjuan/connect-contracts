@@ -64,14 +64,6 @@
   },
   {
     "schema": "error.schema.json",
-    "fixture": "valid/error-provider_busy.json",
-    "valid": true,
-    "method": "POST",
-    "path": "/v3/jobs",
-    "http_status": 429
-  },
-  {
-    "schema": "error.schema.json",
     "fixture": "valid/error-output_busy.json",
     "valid": true
   },

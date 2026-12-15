@@ -1,0 +1,13 @@
+{
+  "method": "POST",
+  "path": "/v3/jobs",
+  "http_status": 429,
+  "body": {
+    "protocol_version": 3,
+    "error": {
+      "code": "PROVIDER_BUSY",
+      "message": "The provider is busy. Try again later.",
+      "retryable": true
+    }
+  }
+}

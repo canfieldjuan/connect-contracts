@@ -1,8 +1,0 @@
-{
-  "protocol_version": 3,
-  "error": {
-    "code": "PROVIDER_BUSY",
-    "message": "The provider is busy. Try again later.",
-    "retryable": true
-  }
-}
